@@ -7,6 +7,7 @@ import * as tasin from "./tasin-hafizasi";
 import * as isigin from "./isigin-yeniden-dogusu";
 import * as golge from "./golgenin-ihtisami";
 import * as kirilan from "./kirilan-cerceve";
+import * as bugun from "./bugunun-aynasi";
 
 export type EbookBook = {
   slug: string;
@@ -102,6 +103,20 @@ export const EBOOK_LIBRARY: EbookBook[] = [
     toc: kirilan.TABLE_OF_CONTENTS,
     pages: kirilan.BOOK_PAGES,
     progressKey: "zesta_ebook_kirilan_cerceve_progress",
+  },
+  {
+    slug: "bugunun-aynasi",
+    title: bugun.BOOK_TITLE,
+    titleNote: bugun.BOOK_TITLE_NOTE,
+    subtitle: bugun.BOOK_SUBTITLE,
+    brand: bugun.BOOK_BRAND_LINE,
+    author: bugun.BOOK_AUTHOR_LINE,
+    cover: "/ebook/cover/bugunun-aynasi.png",
+    colophonRows: bugun.COLOPHON_ROWS,
+    colophonNote: bugun.COLOPHON_NOTE,
+    toc: bugun.TABLE_OF_CONTENTS,
+    pages: bugun.BOOK_PAGES,
+    progressKey: "zesta_ebook_bugunun_aynasi_progress",
   },
 ];
 
