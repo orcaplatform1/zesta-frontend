@@ -5,6 +5,7 @@ import type { BookPage, TableOfContentsEntry } from "./zarafetin-izinde";
 import * as zarafet from "./zarafetin-izinde";
 import * as tasin from "./tasin-hafizasi";
 import * as isigin from "./isigin-yeniden-dogusu";
+import * as golge from "./golgenin-ihtisami";
 
 export type EbookBook = {
   slug: string;
@@ -72,6 +73,20 @@ export const EBOOK_LIBRARY: EbookBook[] = [
     toc: isigin.TABLE_OF_CONTENTS,
     pages: isigin.BOOK_PAGES,
     progressKey: "zesta_ebook_isigin_yeniden_dogusu_progress",
+  },
+  {
+    slug: "golgenin-ihtisami",
+    title: golge.BOOK_TITLE,
+    titleNote: golge.BOOK_TITLE_NOTE,
+    subtitle: golge.BOOK_SUBTITLE,
+    brand: golge.BOOK_BRAND_LINE,
+    author: golge.BOOK_AUTHOR_LINE,
+    cover: "/ebook/cover/golgenin-ihtisami.png",
+    colophonRows: golge.COLOPHON_ROWS,
+    colophonNote: golge.COLOPHON_NOTE,
+    toc: golge.TABLE_OF_CONTENTS,
+    pages: golge.BOOK_PAGES,
+    progressKey: "zesta_ebook_golgenin_ihtisami_progress",
   },
 ];
 
