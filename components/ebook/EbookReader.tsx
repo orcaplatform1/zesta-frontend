@@ -5,36 +5,33 @@ import {
   type TouchEvent as ReactTouchEvent,
 } from "react";
 import { useRouter } from "next/navigation";
-import { EbookPassword } from "./EbookPassword";
 import { EbookPage } from "./EbookPage";
 import { EbookControls } from "./EbookControls";
 import { EbookContents } from "./EbookContents";
-import { BOOK_PAGES, TOTAL_PAGES } from "@/data/ebook/zarafetin-izinde";
+import type { BookPage } from "@/data/ebook/zarafetin-izinde";
+import type { EbookBook } from "@/data/ebook/library";
 import {
   MASTER_BOOK_WIDTH, MASTER_BOOK_HEIGHT,
   PAGE_FLIP_DURATION, SWIPE_THRESHOLD,
-  EBOOK_STORAGE_KEY, EBOOK_SESSION_KEY,
 } from "@/lib/ebook.config";
 
-function getStoredPage(): number | null {
+function getStoredPage(key: string): number | null {
   try {
-    const v = localStorage.getItem(EBOOK_STORAGE_KEY);
+    const v = localStorage.getItem(key);
     if (v) return parseInt(v, 10);
   } catch {}
   return null;
 }
 
-function isUnlocked(): boolean {
-  try { return sessionStorage.getItem(EBOOK_SESSION_KEY) === "1"; } catch { return false; }
-}
-
 // Ölçeklenmiş sayfa wrapper
 function ScaledPage({
+  book,
   page,
   scale,
   onGoToPage,
 }: {
-  page: (typeof BOOK_PAGES)[number] | null;
+  book: EbookBook;
+  page: BookPage | null;
   scale: number;
   onGoToPage?: (n: number) => void;
 }) {
@@ -49,15 +46,27 @@ function ScaledPage({
         flexShrink: 0,
       }}
     >
-      <EbookPage page={page} onGoToPage={onGoToPage} />
+      <EbookPage book={book} page={page} onGoToPage={onGoToPage} />
     </div>
   );
 }
 
-export function EbookReader({ initialPage = 0 }: { initialPage?: number }) {
+// Kütüphaneden açılır; erişim kodu kontrolü EbookLibrary'dedir.
+export function EbookReader({
+  book,
+  initialPage = 1,
+  onClose,
+  onLogout,
+}: {
+  book: EbookBook;
+  initialPage?: number;
+  onClose: () => void;
+  onLogout: () => void;
+}) {
   const router = useRouter();
+  const BOOK_PAGES = book.pages;
+  const TOTAL_PAGES = BOOK_PAGES.length;
 
-  const [phase, setPhase] = useState<"cover" | "password" | "reading">("cover");
   const [mounted, setMounted] = useState(false);
 
   // Sayfa state: displayPage = gözüken, flip state ayrı
@@ -78,13 +87,12 @@ export function EbookReader({ initialPage = 0 }: { initialPage?: number }) {
 
   useEffect(() => {
     setMounted(true);
-    if (isUnlocked()) { /* unlocked session */ }
-    const stored = getStoredPage();
+    const stored = getStoredPage(book.progressKey);
     if (stored && stored > 0 && stored < TOTAL_PAGES) setResumeCandidate(stored);
     const onFsChange = () => setIsFullscreen(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", onFsChange);
     return () => document.removeEventListener("fullscreenchange", onFsChange);
-  }, []);
+  }, [book.progressKey, TOTAL_PAGES]);
 
   const goTo = useCallback((n: number) => {
     if (n < 0 || n >= TOTAL_PAGES || animLock.current) return;
@@ -109,16 +117,15 @@ export function EbookReader({ initialPage = 0 }: { initialPage?: number }) {
       setAnimating(false);
       setFlipReady(false);
       animLock.current = false;
-      try { localStorage.setItem(EBOOK_STORAGE_KEY, String(n)); } catch {}
-      router.replace(`?sayfa=${n}`, { scroll: false });
+      try { localStorage.setItem(book.progressKey, String(n)); } catch {}
+      router.replace(`?kitap=${book.slug}&sayfa=${n}`, { scroll: false });
     }, PAGE_FLIP_DURATION + 40);
-  }, [displayPage, router]);
+  }, [displayPage, router, book.progressKey, book.slug, TOTAL_PAGES]);
 
   const goNext = useCallback(() => goTo(displayPage + 1), [goTo, displayPage]);
   const goPrev = useCallback(() => goTo(displayPage - 1), [goTo, displayPage]);
 
   useEffect(() => {
-    if (phase !== "reading") return;
     function onKey(e: KeyboardEvent) {
       switch (e.key) {
         case "ArrowRight": case "ArrowDown": case " ": e.preventDefault(); goNext(); break;
@@ -130,14 +137,13 @@ export function EbookReader({ initialPage = 0 }: { initialPage?: number }) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [phase, goNext, goPrev, goTo]);
+  }, [goNext, goPrev, goTo, TOTAL_PAGES]);
 
   function onTouchStart(e: ReactTouchEvent) {
     touchStartX.current = e.touches[0].clientX;
     touchStartY.current = e.touches[0].clientY;
   }
   function onTouchEnd(e: ReactTouchEvent) {
-    if (phase !== "reading") return;
     const dx = e.changedTouches[0].clientX - touchStartX.current;
     const dy = e.changedTouches[0].clientY - touchStartY.current;
     if (Math.abs(dx) < SWIPE_THRESHOLD || Math.abs(dy) > Math.abs(dx)) return;
@@ -175,7 +181,7 @@ export function EbookReader({ initialPage = 0 }: { initialPage?: number }) {
       <div style={{ background: "#080A0A", position: "fixed", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ textAlign: "center" }}>
           <p style={{ fontFamily: "serif", fontSize: 13, letterSpacing: "0.2em", color: "#B98A55" }}>ZESTA</p>
-          <p style={{ fontFamily: "serif", fontSize: 20, color: "rgba(233,221,201,0.4)", marginTop: 8 }}>Zarafetin İzinde</p>
+          <p style={{ fontFamily: "serif", fontSize: 20, color: "rgba(233,221,201,0.4)", marginTop: 8 }}>{book.title}</p>
         </div>
       </div>
     );
@@ -187,46 +193,8 @@ export function EbookReader({ initialPage = 0 }: { initialPage?: number }) {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      {/* ── KAPAK ── */}
-      {phase === "cover" && (
-        <div style={{ position: "relative", cursor: "pointer" }} onClick={() => setPhase("password")}>
-          <div style={{
-            width: bookW, height: bookH,
-            transform: `perspective(${bookW * 3}px) rotateY(-8deg) rotateX(1deg)`,
-            borderRadius: 3,
-            overflow: "hidden",
-            boxShadow: "24px 24px 90px rgba(0,0,0,0.95), -6px 0 24px rgba(0,0,0,0.5), inset -4px 0 12px rgba(0,0,0,0.4)",
-          }}>
-            <ScaledPage page={BOOK_PAGES[0]} scale={scale} />
-          </div>
-          <p style={{
-            position: "absolute", bottom: -40, left: "50%", transform: "translateX(-50%)",
-            fontFamily: "var(--font-manrope), sans-serif",
-            fontSize: 13, letterSpacing: "0.12em", color: "rgba(185,138,85,0.85)",
-            textTransform: "uppercase", whiteSpace: "nowrap", fontWeight: 600,
-          }}>
-            Kitabı Okumak için Tıklayın
-          </p>
-        </div>
-      )}
-
-      {/* ── ŞİFRE ── */}
-      {phase === "password" && (
-        <>
-          <div style={{ width: bookW, height: bookH, opacity: 0.15, filter: "blur(6px)", borderRadius: 3, overflow: "hidden" }}>
-            <ScaledPage page={BOOK_PAGES[0]} scale={scale} />
-          </div>
-          <EbookPassword onUnlock={() => {
-            setPhase("reading");
-            setDisplayPage(1);
-            setFromPage(1);
-            setToPage(1);
-          }} />
-        </>
-      )}
-
       {/* ── OKUMA ── */}
-      {phase === "reading" && (
+      {(
         <>
           {/* Devam et prompt */}
           {resumeCandidate && resumeCandidate > displayPage && (
@@ -272,7 +240,7 @@ export function EbookReader({ initialPage = 0 }: { initialPage?: number }) {
 
               {/* ALTTA: hedef sayfa (animasyon boyunca görünür) */}
               <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
-                <ScaledPage
+                <ScaledPage book={book}
                   page={animating ? BOOK_PAGES[toPage] : BOOK_PAGES[displayPage]}
                   scale={scale}
                   onGoToPage={goTo}
@@ -298,7 +266,7 @@ export function EbookReader({ initialPage = 0 }: { initialPage?: number }) {
                     WebkitBackfaceVisibility: "hidden",
                     overflow: "hidden",
                   }}>
-                    <ScaledPage page={BOOK_PAGES[fromPage]} scale={scale} />
+                    <ScaledPage book={book} page={BOOK_PAGES[fromPage]} scale={scale} />
                     {/* Kaldırma gölgesi — yaprak dönerken koyulaşır */}
                     <div style={{
                       position: "absolute", inset: 0,
@@ -322,7 +290,7 @@ export function EbookReader({ initialPage = 0 }: { initialPage?: number }) {
                       width: "100%", height: "100%",
                       transform: "scaleX(-1)",
                     }}>
-                      <ScaledPage page={BOOK_PAGES[toPage]} scale={scale} />
+                      <ScaledPage book={book} page={BOOK_PAGES[toPage]} scale={scale} />
                     </div>
                     <div style={{
                       position: "absolute", inset: 0,
@@ -353,12 +321,13 @@ export function EbookReader({ initialPage = 0 }: { initialPage?: number }) {
             onNext={goNext}
             onShowContents={() => setShowContents(true)}
             onFullscreen={toggleFullscreen}
-            onClose={() => router.push("/")}
+            onClose={onClose}
+            onLogout={onLogout}
             isFullscreen={isFullscreen}
           />
 
           {showContents && (
-            <EbookContents onGoToPage={goTo} onClose={() => setShowContents(false)} />
+            <EbookContents book={book} onGoToPage={goTo} onClose={() => setShowContents(false)} />
           )}
         </>
       )}

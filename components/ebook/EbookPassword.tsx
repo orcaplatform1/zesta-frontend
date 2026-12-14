@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { setEbookUnlocked } from "@/lib/ebook.config";
 
 interface Props {
   onUnlock: () => void;
+  /** Pencere dışına veya × ikonuna basılınca */
+  onClose: () => void;
+  /** Kapaktan açıldıysa "book", alttaki yazıdan açıldıysa "library" */
+  context: "book" | "library";
 }
+
+const LABEL = "ZESTA ART&DESIGN";
 
 function EyeIcon({ open }: { open: boolean }) {
   return open ? (
@@ -21,7 +28,7 @@ function EyeIcon({ open }: { open: boolean }) {
   );
 }
 
-export function EbookPassword({ onUnlock }: Props) {
+export function EbookPassword({ onUnlock, onClose, context }: Props) {
   const [code, setCode] = useState("");
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
@@ -38,7 +45,7 @@ export function EbookPassword({ onUnlock }: Props) {
         body: JSON.stringify({ code }),
       });
       if (res.ok) {
-        try { sessionStorage.setItem("zesta_ebook_zarafetin_izinde_unlocked", "1"); } catch {}
+        setEbookUnlocked(true);
         onUnlock();
       } else {
         const data = await res.json().catch(() => ({}));
@@ -53,19 +60,39 @@ export function EbookPassword({ onUnlock }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: "rgba(8,8,8,0.96)", backdropFilter: "blur(8px)" }}
+      className="fixed inset-0 z-50 flex items-center justify-center px-5"
+      style={{ background: "rgba(0,0,0,0.72)", backdropFilter: "blur(6px)" }}
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
     >
-      <div className="w-full max-w-[340px] px-6 text-center">
+      <div
+        className="relative w-full max-w-[380px] px-7 py-10 text-center rounded-2xl"
+        style={{ background: "#080808", border: "1px solid rgba(185,138,85,0.22)", boxShadow: "0 30px 90px rgba(0,0,0,0.85)" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Kapat"
+          style={{
+            position: "absolute", top: 12, right: 14, background: "none", border: "none",
+            cursor: "pointer", color: "rgba(185,138,85,0.7)", fontSize: 24, lineHeight: 1, padding: 4,
+          }}
+        >
+          ×
+        </button>
         <div className="mb-8">
           <p className="font-display text-[11px] tracking-[0.22em] uppercase mb-4" style={{ color: "#B98A55" }}>
-            Zarafetin İzinde
+            {LABEL}
           </p>
           <h2 className="font-display text-[28px] font-normal leading-tight" style={{ color: "#E9DDC9" }}>
             Erişim Kodu
           </h2>
           <p className="mt-3 text-[13px] leading-relaxed" style={{ color: "rgba(233,221,201,0.5)" }}>
-            Bu kitabı okumak için erişim kodunuzu girin.
+            {context === "book"
+              ? "Bu kitabı okumak için erişim kodunuzu girin."
+              : "Kitapları okumak için erişim kodunuzu girin."}
           </p>
         </div>
 

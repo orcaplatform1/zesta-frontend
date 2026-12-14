@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import { EbookReader } from "@/components/ebook/EbookReader";
+import { EbookLibrary } from "@/components/ebook/EbookLibrary";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Zarafetin İzinde | Zesta Art&Design",
-  description: "Zarafetin İzinde — eserlerin ardındaki hikâyelere bir yolculuk.",
+  title: "E-Kitap Kütüphanesi | Zesta Art&Design",
+  description: "Zesta Art&Design e-kitap kütüphanesi: Zarafetin İzinde, Taşın Hafızası.",
   path: "/ekitap",
 });
 
 interface Props {
-  searchParams: Promise<{ sayfa?: string }>;
+  searchParams: Promise<{ kitap?: string; sayfa?: string }>;
 }
 
 export default async function EkitapPage({ searchParams }: Props) {
   const params = await searchParams;
   const initialPage = parseInt(params.sayfa ?? "0", 10) || 0;
-  return <EbookReader initialPage={initialPage} />;
+  return <EbookLibrary initialSlug={params.kitap} initialPage={initialPage} />;
 }

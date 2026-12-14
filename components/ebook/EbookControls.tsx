@@ -10,12 +10,13 @@ interface Props {
   onShowContents: () => void;
   onFullscreen: () => void;
   onClose: () => void;
+  onLogout: () => void;
   isFullscreen: boolean;
 }
 
 export function EbookControls({
   currentPage, totalPages, onPrev, onNext,
-  onShowContents, onFullscreen, onClose, isFullscreen,
+  onShowContents, onFullscreen, onClose, onLogout, isFullscreen,
 }: Props) {
   const [visible, setVisible] = useState(true);
 
@@ -94,7 +95,11 @@ export function EbookControls({
         )}
       </button>
 
-      <button onClick={onClose} aria-label="Kapat" style={{ ...btnStyle, background: "rgba(180,50,50,0.15)", borderColor: "rgba(180,50,50,0.2)" }}>
+      <button onClick={onLogout} style={{ ...btnStyle, fontFamily: "var(--font-manrope), sans-serif", fontSize: 10, letterSpacing: "0.12em", fontWeight: 600, color: "#B98A55", textTransform: "uppercase" }}>
+        Çıkış Yap
+      </button>
+
+      <button onClick={onClose} aria-label="Kütüphaneye dön" style={{ ...btnStyle, background: "rgba(180,50,50,0.15)", borderColor: "rgba(180,50,50,0.2)" }}>
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>

@@ -1,9 +1,10 @@
 import Image from "next/image";
 import type { BookPage } from "@/data/ebook/zarafetin-izinde";
-import { TABLE_OF_CONTENTS, BOOK_TITLE, BOOK_SUBTITLE, BOOK_AUTHOR, BOOK_BRAND } from "@/data/ebook/zarafetin-izinde";
+import type { EbookBook } from "@/data/ebook/library";
 import { MASTER_BOOK_WIDTH, MASTER_BOOK_HEIGHT } from "@/lib/ebook.config";
 
 interface Props {
+  book: EbookBook;
   page: BookPage;
   onGoToPage?: (n: number) => void;
 }
@@ -19,7 +20,7 @@ const bg = {
   teal: "#145F61",
 };
 
-export function EbookPage({ page, onGoToPage }: Props) {
+export function EbookPage({ book, page, onGoToPage }: Props) {
   const w = MASTER_BOOK_WIDTH;
   const h = MASTER_BOOK_HEIGHT;
 
@@ -52,17 +53,22 @@ export function EbookPage({ page, onGoToPage }: Props) {
       >
         <div style={{ width: 2, height: 60, background: bg.gold, marginBottom: 32, opacity: 0.6 }} />
         <p style={{ fontFamily: "var(--font-cormorant), serif", fontSize: 13, letterSpacing: "0.25em", color: bg.gold, textTransform: "uppercase", marginBottom: 28, textAlign: "center" }}>
-          {BOOK_BRAND}
+          {book.brand}
         </p>
         <h1 style={{ fontFamily: "var(--font-cormorant), serif", fontSize: 52, fontWeight: 400, color: bg.text, textAlign: "center", lineHeight: 1.1, letterSpacing: "-0.01em" }}>
-          {BOOK_TITLE}
+          {book.title}
         </h1>
+        {book.titleNote && (
+          <p style={{ marginTop: 14, fontFamily: "var(--font-cormorant), serif", fontSize: 26, fontWeight: 400, color: bg.text, textAlign: "center", lineHeight: 1.2 }}>
+            {book.titleNote}
+          </p>
+        )}
         <p style={{ marginTop: 20, fontFamily: "var(--font-cormorant), serif", fontSize: 18, fontStyle: "italic", color: bg.muted, textAlign: "center", lineHeight: 1.5 }}>
-          {BOOK_SUBTITLE}
+          {book.subtitle}
         </p>
         <div style={{ width: 2, height: 60, background: bg.gold, marginTop: 36, opacity: 0.6 }} />
         <p style={{ marginTop: 28, fontFamily: "var(--font-manrope), sans-serif", fontSize: 12, letterSpacing: "0.12em", color: bg.dim, textTransform: "uppercase" }}>
-          {BOOK_AUTHOR}
+          {book.author}
         </p>
       </div>
     );
@@ -80,16 +86,11 @@ export function EbookPage({ page, onGoToPage }: Props) {
       >
         <div style={{ maxWidth: 400, textAlign: "center" }}>
           <p style={{ fontFamily: "var(--font-cormorant), serif", fontSize: 28, fontWeight: 400, color: bg.text, marginBottom: 32 }}>
-            {BOOK_TITLE}
+            {book.title}
           </p>
           <div style={{ width: 40, height: 1, background: bg.gold, opacity: 0.5, margin: "0 auto 32px" }} />
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {[
-              ["Yazar", BOOK_AUTHOR],
-              ["Marka", BOOK_BRAND],
-              ["Yayın Yılı", "2026"],
-              ["Tüm Hakları Saklıdır", `© 2026 ${BOOK_BRAND}`],
-            ].map(([label, value]) => (
+            {book.colophonRows.map(([label, value]) => (
               <div key={label} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                 <p style={{ fontFamily: "var(--font-manrope), sans-serif", fontSize: 10, letterSpacing: "0.16em", color: bg.gold, textTransform: "uppercase" }}>{label}</p>
                 <p style={{ fontFamily: "var(--font-cormorant), serif", fontSize: 16, color: bg.muted }}>{value}</p>
@@ -98,7 +99,7 @@ export function EbookPage({ page, onGoToPage }: Props) {
           </div>
           <div style={{ width: 40, height: 1, background: bg.gold, opacity: 0.5, margin: "32px auto 0" }} />
           <p style={{ marginTop: 24, fontFamily: "var(--font-manrope), sans-serif", fontSize: 11, color: bg.dim, lineHeight: 1.6 }}>
-            Bu kitabın tamamı veya bir bölümü, Zesta&apos;nın yazılı izni olmaksızın herhangi bir biçimde yeniden basılamaz.
+            {book.colophonNote}
           </p>
         </div>
       </div>
@@ -121,14 +122,14 @@ export function EbookPage({ page, onGoToPage }: Props) {
         <div style={{ width: 40, height: 1, background: bg.gold, opacity: 0.4, marginBottom: 40 }} />
 
         <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
-          {TABLE_OF_CONTENTS.map((entry, i) => (
+          {book.toc.map((entry, i) => (
             <button
               key={entry.title}
               onClick={() => onGoToPage?.(entry.pageNumber)}
               style={{
                 display: "flex", alignItems: "baseline", justifyContent: "space-between",
                 padding: "14px 0",
-                borderBottom: i < TABLE_OF_CONTENTS.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none",
+                borderBottom: i < book.toc.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none",
                 cursor: "pointer", background: "none", border: "none",
                 textAlign: "left",
               }}
@@ -315,7 +316,7 @@ export function EbookPage({ page, onGoToPage }: Props) {
           </p>
           <div style={{ width: 1, height: 60, background: bg.gold, opacity: 0.4, margin: "40px auto" }} />
           <p style={{ fontFamily: "var(--font-manrope), sans-serif", fontSize: 10, letterSpacing: "0.22em", color: bg.gold, textTransform: "uppercase" }}>
-            {BOOK_BRAND}
+            {book.brand}
           </p>
           <p style={{ marginTop: 8, fontFamily: "var(--font-manrope), sans-serif", fontSize: 11, color: bg.dim }}>
             © 2026 Zesta

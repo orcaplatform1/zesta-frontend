@@ -1,13 +1,14 @@
 "use client";
 
-import { TABLE_OF_CONTENTS, BOOK_TITLE } from "@/data/ebook/zarafetin-izinde";
+import type { EbookBook } from "@/data/ebook/library";
 
 interface Props {
+  book: EbookBook;
   onGoToPage: (n: number) => void;
   onClose: () => void;
 }
 
-export function EbookContents({ onGoToPage, onClose }: Props) {
+export function EbookContents({ book, onGoToPage, onClose }: Props) {
   return (
     <div
       style={{
@@ -32,7 +33,7 @@ export function EbookContents({ onGoToPage, onClose }: Props) {
               İçindekiler
             </p>
             <h2 style={{ fontFamily: "var(--font-cormorant), serif", fontSize: 28, fontWeight: 400, color: "#E9DDC9" }}>
-              {BOOK_TITLE}
+              {book.title}
             </h2>
           </div>
           <button
@@ -55,14 +56,14 @@ export function EbookContents({ onGoToPage, onClose }: Props) {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
-          {TABLE_OF_CONTENTS.map((entry, i) => (
+          {book.toc.map((entry, i) => (
             <button
               key={entry.title}
               onClick={() => { onGoToPage(entry.pageNumber); onClose(); }}
               style={{
                 display: "flex", alignItems: "center", justifyContent: "space-between",
                 padding: "13px 0",
-                borderBottom: i < TABLE_OF_CONTENTS.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none",
+                borderBottom: i < book.toc.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none",
                 background: "none", border: "none",
                 cursor: "pointer", textAlign: "left",
                 gap: 12,

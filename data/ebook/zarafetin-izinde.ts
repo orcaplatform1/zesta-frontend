@@ -49,7 +49,7 @@ export const BOOK_PAGES: BookPage[] = [
     id: "cover",
     pageNumber: 0,
     type: "cover",
-    image: "/ebook/cover/cover.png",
+    image: "/ebook/cover/zarafetin-izinde.png",
   },
 
   // ─────────────────────────────────────────────────────────────────────────
