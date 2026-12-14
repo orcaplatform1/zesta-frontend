@@ -6,6 +6,7 @@ import * as zarafet from "./zarafetin-izinde";
 import * as tasin from "./tasin-hafizasi";
 import * as isigin from "./isigin-yeniden-dogusu";
 import * as golge from "./golgenin-ihtisami";
+import * as kirilan from "./kirilan-cerceve";
 
 export type EbookBook = {
   slug: string;
@@ -87,6 +88,20 @@ export const EBOOK_LIBRARY: EbookBook[] = [
     toc: golge.TABLE_OF_CONTENTS,
     pages: golge.BOOK_PAGES,
     progressKey: "zesta_ebook_golgenin_ihtisami_progress",
+  },
+  {
+    slug: "kirilan-cerceve",
+    title: kirilan.BOOK_TITLE,
+    titleNote: kirilan.BOOK_TITLE_NOTE,
+    subtitle: kirilan.BOOK_SUBTITLE,
+    brand: kirilan.BOOK_BRAND_LINE,
+    author: kirilan.BOOK_AUTHOR_LINE,
+    cover: "/ebook/cover/kirilan-cerceve.png",
+    colophonRows: kirilan.COLOPHON_ROWS,
+    colophonNote: kirilan.COLOPHON_NOTE,
+    toc: kirilan.TABLE_OF_CONTENTS,
+    pages: kirilan.BOOK_PAGES,
+    progressKey: "zesta_ebook_kirilan_cerceve_progress",
   },
 ];
 
