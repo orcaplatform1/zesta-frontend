@@ -4,6 +4,7 @@
 import type { BookPage, TableOfContentsEntry } from "./zarafetin-izinde";
 import * as zarafet from "./zarafetin-izinde";
 import * as tasin from "./tasin-hafizasi";
+import * as isigin from "./isigin-yeniden-dogusu";
 
 export type EbookBook = {
   slug: string;
@@ -57,6 +58,20 @@ export const EBOOK_LIBRARY: EbookBook[] = [
     toc: tasin.TABLE_OF_CONTENTS,
     pages: tasin.BOOK_PAGES,
     progressKey: "zesta_ebook_tasin_hafizasi_progress",
+  },
+  {
+    slug: "isigin-yeniden-dogusu",
+    title: isigin.BOOK_TITLE,
+    titleNote: isigin.BOOK_TITLE_NOTE,
+    subtitle: isigin.BOOK_SUBTITLE,
+    brand: isigin.BOOK_BRAND_LINE,
+    author: isigin.BOOK_AUTHOR_LINE,
+    cover: "/ebook/cover/isigin-yeniden-dogusu.png",
+    colophonRows: isigin.COLOPHON_ROWS,
+    colophonNote: isigin.COLOPHON_NOTE,
+    toc: isigin.TABLE_OF_CONTENTS,
+    pages: isigin.BOOK_PAGES,
+    progressKey: "zesta_ebook_isigin_yeniden_dogusu_progress",
   },
 ];
 
